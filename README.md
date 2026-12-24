@@ -1,3 +1,5 @@
+Folded into Two-Dimensional Ising and φ⁴ Field Theories Consist Entirely of Particles in a Magnetic Field and in the Symmetric Phase, https://doi.org/10.5281/zenodo.25604528
+
 # Particles Account for Every State of 2D Ising Field Theory in a Magnetic Field at and above the Critical Temperature
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
