@@ -1,0 +1,326 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,mathrsfs,bm,microtype,booktabs,array,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\raggedbottom
+\hypersetup{
+  pdftitle={Particles Account for Every State of 2D Ising Field Theory in a Magnetic Field at and above the Critical Temperature},
+  pdfauthor={Dave Goel}
+}
+\setlist[enumerate,1]{label=(\roman*)}
+\makeatletter
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{0.7\baselineskip}{0.25\baselineskip}{\normalfont\bfseries}}
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{0.7\baselineskip}{-0.5em}{\normalfont\bfseries}}
+\makeatother
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\one}{\mathbf 1}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\title[Particles in 2D Ising field theory in a magnetic field]{Particles Account for Every State of 2D Ising Field Theory in a Magnetic Field at and above the Critical Temperature}
+\author{Dave Goel}
+\subjclass[2020]{Primary 81T08; Secondary 82B20, 81U20, 60K35}
+\keywords{planar Ising model, magnetic field, scaling limit, asymptotic completeness, scattering theory, mass gap, random currents, Haag--Ruelle theory}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25604414}{December 24, 2026, 14:48 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/RKSJQ.ZXCWL}{mathpreprints.org/RKSJQ.ZXCWL}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove asymptotic completeness at all energies for the scaling limits of the planar Ising model at the critical temperature in a magnetic field, and above the critical temperature for every value of the scaled field. Every state of these quantum field theories in $1+1$ dimensions is a superposition of scattering states of its particles, and the scattering matrix is unitary. Above the critical temperature in a field the theory is not expected to be integrable. The proof uses exact results on the model without a field, but no conserved currents of the theory in a field, and no computer. The new part consists of estimates on the lattice which are uniform in the values of all spins that are held fixed. At short distances they follow from two facts about the critical pair function $|x|^{-1/4}$ of the plane: it decays so slowly that every path has a positive capacity at every scale, and it does decay. At long distances they follow from the mass gap, at the critical temperature for fixed spins near a few lines, which is all that the proof needs.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/RKSJQ.ZXCWL}{mathpreprints.org/RKSJQ.ZXCWL} and \href{https://github.com/david44hello/paper_2d-ising-field-particles/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-24, 14:48 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25604414}{doi:10.5281/zenodo.25604414} (latest \href{https://doi.org/10.5281/zenodo.25604413}{25604413}) \textperiodcentered{} \href{https://github.com/david44hello/paper_2d-ising-field-particles/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Particles without integrability}\label{sec:intro}
+\begin{itemize}[leftmargin=*]
+\item We prove asymptotic completeness at all energies for the planar Ising field theory above the critical temperature in a magnetic field. The theory is not expected to be integrable there.
+\item We give a proof of completeness at the critical temperature in a field, where Zamolodchikov predicted an integrable theory with eight particles, without using the integrability or the conserved currents of the theory in this field.
+\item We show that in both cases the mass gap is the mass of a particle, and that below twice the gap there are only isolated masses, each of finite multiplicity. At the critical temperature in a field it was known that the masses which the spin field sees there are isolated, and that the gap is one of them \cite{JK}.
+\end{itemize}
+
+Consider the nearest-neighbor Ising model on $\Z^2$ with the coupling $\beta$ and the homogeneous field $h$, that is, spins $\sigma_i=\pm1$ with the formal weight $\exp(\beta\sum_{i\sim j}\sigma_i\sigma_j+h\sum_i\sigma_i)$, and let $\beta_c$ be the critical coupling. We study two regimes, with $S=R^{15/8}$ and integers $R\to\infty$:
+\begin{enumerate}
+\item $\beta=\beta_c-\frac1R$ and $h=u/S$ with a fixed $u\in\R$,
+\item $\beta=\beta_c$ and $h=u/S$ with a fixed $u\ne0$.
+\end{enumerate}
+Lengths are measured in units of $R$ lattice steps. The fields $X_R(f)=S^{-1}\sum_if(i/R)\sigma_i$ converge to a Euclidean field $X$ on $\R^2$ (Theorem~\ref{planar:bulk}). It defines a relativistic quantum field theory in one space dimension with the Hamiltonian $H$, the momentum $P$, the mass operator $M=(H^2-P^2)^{1/2}$ on a Hilbert space $\cH$, a unique vacuum $\Omega$ and a mass gap $m>0$. Let $\cH_{\rm p}$ be the closed span of the eigenvectors of $M$ that are orthogonal to $\Omega$, and let $\Gamma(\cH_{\rm p})$ be the symmetric Fock space over $\cH_{\rm p}$.
+
+\begin{theorem}\label{thm:main}
+In both regimes there are isometries $\Omega_+,\Omega_-:\Gamma(\cH_{\rm p})\to\cH$ that intertwine the representations of the connected Poincar\'e group and are the identity on $\C\Omega\oplus\cH_{\rm p}$. On particles with different velocities they are the limits, as $t\to+\infty$ and $t\to-\infty$, of products of localized states of the single particles. Both are onto:
+\[
+ \Omega_+\Gamma(\cH_{\rm p})=\Omega_-\Gamma(\cH_{\rm p})=\cH .
+\]
+So the scattering matrix $\Omega_+^*\Omega_-$ is unitary, and $M$ has no singular continuous spectrum. The gap $m$ is the mass of a particle. On $\cH\ominus\C\Omega$ the spectrum of $M$ below $2m$ consists of isolated masses, each of finite multiplicity. The masses of the particles, counted with multiplicity, accumulate only at sums of at least two masses. Here the multiplicity of a mass is the number of irreducible representations of the connected Poincar\'e group with this mass in $\cH$.
+\end{theorem}
+
+The theorem does not say how many particles there are.
+
+\paragraph{Prior work.} Without a field the massive theory was found by Wu, McCoy, Tracy and Barouch, and by Sato, Miwa and Jimbo \cite{WMTB,SMJ}. At the critical temperature in a field Zamolodchikov found the ratios of the masses of eight particles and their scattering matrix, assuming integrability \cite{Zamolodchikov}. The scaling limit there was constructed by Camia, Garban and Newman \cite{CGN}, and its gap was proved by Camia, Jiang and Newman \cite{CJN}. At the critical temperature in a field Jiang and Klausen proved that the spectral measure of the spin field has only isolated atoms below twice the gap, and that the gap is one of them \cite{JK}. J. Liu has announced a preliminary draft of a proof of the ratios of the eight masses and of completeness at the critical temperature in a field \cite{LiuIsing}. By the announcement that method uses the conserved currents and identifies the particles. Our theorem does not identify them. Above the critical temperature in a field Zamolodchikov found numerically between one and three stable particles \cite{ZamolodchikovHigh}. We know of no earlier proof of completeness there.
+
+\paragraph{The idea.} In \cite{PartTwo} we proved completeness for the Ising field theory in three dimensions above the critical temperature, and in \cite{PartThree} with a field, also at the critical temperature. The proof cuts a state into clusters. It needs that far regions are almost independent, uniformly in the values of spins that are held fixed near a few lines, and that a bounded region influences the rest only through finitely many readings of the field. In \cite{PhiFour} we listed the properties that the proof uses and showed that it works in one space dimension. It remains to prove these properties for the planar model.
+
+In three dimensions the estimates come from \cite{Huang}. Their hard step is that the cluster which connects two sites in a random current is seen by the field at most scales. The critical pair function $|x|^{-p}$ has $p>1$ there, so a path has no capacity, and one needs a probability estimate for the cluster. In the plane $p=\frac14<1$, and every path that crosses an annulus has a positive capacity there (Lemma~\ref{planar:cap}). So the field sees the cluster at every scale, with certainty. On the other side, a signal that stays near a line out to a large radius has to pass through a bounded number of places there, and each of them receives little of it, because $p>0$.
+
+Numbers that begin with II and III belong to \cite{PartTwo} and \cite{PartThree}.
+
+\par\vspace{0.7\baselineskip}\noindent\textbf{Below the critical temperature} the states of a pure phase without a field consist of even numbers of kinks, no single kink is a state, and the theory is not complete in our sense. With a field the method of this paper does not apply as it stands, and we do not treat this case here.
+
+\section{The planar model}\label{sec:planar}
+In this section the lattice is $\Z^2$. Let $G=G_\beta$ be the pair function without a field. For $\beta<\beta_c$ let $R=(\beta_c-\beta)^{-1}$, which is of the order of the correlation length by Onsager's formula. For $\beta=\beta_c$ let $R\to\infty$ be a free parameter.
+
+\begin{lemma}[Pair function]\label{planar:pairlemma}
+Let $|x|$ be the Euclidean norm. There are $c,C>0$ such that for $\beta\le\beta_c$ close to $\beta_c$ (in the lower bound any $x\ne0$ if $\beta=\beta_c$)
+\begin{equation}\label{planar:pair}
+ G_\beta(x)\le C|x|^{-1/4}\quad(x\ne0),\qquad G_\beta(x)\ge c\,|x|^{-1/4}\quad(1\le|x|\le R).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At $\beta_c$ the product $|x|^{1/4}G_{\beta_c}(x)$, with the Euclidean norm, converges to a positive constant \cite[Theorem~1.1]{CIM}. This is uniform in the direction of $x$: in the cited theorem the lattices for different spacings need not be related to each other, so we may rotate them such that $x$ has a fixed direction. By Griffiths' inequality this gives the upper bound for all $\beta\le\beta_c$. For the lower bound let $|x|=r\le R$, and let the lattice spacing be $1/r$. Let $\beta'<\beta_c$ be the coupling that belongs to this spacing and to a fixed mass by the exact relation \cite[(1.1), (1.3)]{CIM}. Then $\beta_c-\beta'$ is of the order $1/r$, and we take the mass so large that $\beta'\le\beta_c-1/r\le\beta$ for large $r$. So $G_\beta(x)\ge G_{\beta'}(x)$. For $r\to\infty$ the couplings $\beta'$ define a massive scaling limit, and $x$ has the distance one from the origin. By \cite[Theorem~1.1]{CIM} $r^{1/4}G_{\beta'}(x)$ converges to a positive number, again uniformly in the direction. For bounded $r$ the bound is trivial, since $G_\beta(x)$ is bounded below for $\beta$ close to $\beta_c$.
+\end{proof}
+Both bounds hold with the maximum norm too, the second one for $|x|\le R/\sqrt2$, with other constants. Put $A_r=r^{-1/4}$ and $\chi_r=r^{7/4}$. From now on distances in this section are in the maximum norm, $Q_r(x)$ is the square of radius $r$ about $x$, and $Q_r=Q_r(0)$. For functions or measures $\mu,\nu$ on the lattice let $G(\mu,\nu)=\sum_{i,j}\mu_i\nu_jG(i-j)$. The radii in the local estimates below are at least $1$ and at most $c_0R$ with a small constant $c_0$. Only Proposition~\ref{planar:sat}(i) holds at all scales.
+
+The estimates of \cite{Huang} in three dimensions use that the critical exponent $p$ of the pair function lies between $1$ and $\frac32$. In the plane $p=\frac14$. The conditions that matter are $p>D-2$ and $p<1$ in the dimension $D=2$. The second one makes the main step easier: \emph{every path has a positive capacity for the pair function}, at every scale.
+
+\begin{lemma}[A path has capacity]\label{planar:cap}
+Let $T$ be a set of sites that contains a nearest-neighbor path from $x$ to a site outside of $Q_{2r}(x)$. There is a probability measure $\pi$ on $T\cap\big(Q_{2r}(x)\setminus Q_{r-1}(x)\big)$ with $G(\pi,\pi)\le CA_r$.
+\end{lemma}
+\begin{proof}
+For every integer $j\in[r,2r]$ the path contains a site $z_j$ with $|z_j-x|=j$, since $|\cdot-x|$ changes by at most one in each step. Let $\pi$ be the uniform measure on these sites. Then $|z_j-z_i|\ge|j-i|$, so $G(\pi,\pi)\le r^{-2}\sum_{i,j}C(1+|i-j|)^{-1/4}\le Cr^{-1/4}$.
+\end{proof}
+
+We use the notation of \cite[Section~14]{Huang}. In this section the letters $H$, $T$ and $m$ stand for a ratio of radii, a cluster and a scale. For a field $h\ge0$ of finite support let $K_h$ be the covariance and $m_h$ the magnetization. Let $T$ be the component of $x$ in a random current with the sources $x$ and $y$, with mean $\mathbf E_{xy}$. For a set $V$ of sites let $Z_V(h)$ be the mean of $\exp(\sum_{z\in V}h_z\sigma_z)$ for the model on $V$ without a field, that is, the partition function relative to the one without a field. Let $r_T(h)=Z_{\Z^2\setminus T}(h)/Z_{\Z^2}(h)\le1$, and $L_h(x,y)=G(x,y)\,\mathbf E_{xy}r_T(h)$. By \cite[Lemma~14.1]{Huang}, which holds on every finite graph, and on $\Z^2$ by exhaustion as in \cite[Section~14.3]{Huang} (the bound \cite[(4.10)]{Huang} for large clusters, which is needed there, is proved by reflections, and in the plane one uses four lines in place of six planes),
+\begin{equation}\label{planar:cost}
+ K_h(x,y)\le G(x,y)\,\mathbf E_{xy}\Big[r_T(h)\,e^{-I_h(T)/2}\Big],\qquad I_h(T)=\sup_{b}\frac{\big(\sum_zb_zm_h(z)\big)^2}{G(b,b)},
+\end{equation}
+with the supremum over the functions $b\ge0$, $b\ne0$, with support in $T$.
+
+\begin{lemma}[Covariance in a large field]\label{planar:field}
+Let $\mu$ be uniform on $Q_s$ or on its boundary, $f=\mu/\sqrt{A_s}$, and let $y$ have distance at least $\frac s2$ from the support of $\mu$. There are $\omega,C>0$ such that for $t\ge1$ and all $h\ge tf$ of finite support
+\[
+ K_h(f,y)\le Ct^{-\omega}L_h(f,y)+Ct^{-3}G(f,y) .
+\]
+\end{lemma}
+\begin{proof}
+It suffices to show this for each site $x$ in the support of $\mu$ in place of $f$. The set $T$ contains a path from $x$ to $y$, so Lemma~\ref{planar:cap} applies to $T$ for all $r<\frac s4$.
+
+Let $1\le t\le s^2$ and $st^{-1/2}\le r\le\frac s8$. Let $\alpha$ be the normalized restriction of $\mu$ to $Q_r(x)$. Then $\mu(Q_r(x))\ge c(r/s)^2$ and $G(\alpha,\alpha)\le CA_r$, both for the square and for its boundary, since a segment has dimension one and $\frac14<1$. Hence
+\[
+ tf\ge c\,t\,\Big(\frac rs\Big)^2s^{1/8}\,\alpha\ge c_1r^{1/8}\alpha .
+\]
+Let $h'=c_1r^{1/8}\alpha$. Then $G(h',h')\le C$, so the partition function in the field $h'$, relative to that without a field, is at most $C$. In the numerator of $m_{h'}(z)$ all terms are nonnegative, and the linear one is $G(h',z)\ge cr^{1/8}A_r$ for $|z-x|\le2r$, by \eqref{planar:pair}. By Griffiths' inequality
+\[
+ m_h(z)\ge m_{h'}(z)\ge c\,r^{-1/8}\qquad(|z-x|\le2r).
+\]
+Choose radii $r_1<\dots<r_n$ of this kind with $r_{i+1}\ge4r_i$ and $n\ge c\log t-C$. Let $\pi_i$ be the measure of Lemma~\ref{planar:cap} for $r_i$, and $b=\sum_ir_i^{1/8}\pi_i$. For $i<i'$ the supports have distance at least $\frac13r_{i'}$, so
+\[
+ G(b,b)\le\sum_iCr_i^{1/4}A_{r_i}+C\sum_{i<i'}r_i^{1/8}r_{i'}^{1/8}r_{i'}^{-1/4}\le Cn+C\sum_{i<i'}\Big(\frac{r_i}{r_{i'}}\Big)^{1/8}\le Cn ,
+\]
+and $\sum_zb_zm_h(z)\ge cn$. So $I_h(T)\ge cn\ge c\log t-C$ for \emph{every} $T$, and \eqref{planar:cost} gives $K_h(x,y)\le Ct^{-\omega}L_h(x,y)$.
+
+If $t>s^2$, the field at $x$ is at least $c\,t\,s^{-2}s^{1/8}\ge c\,t^{1/16}$, since $s^{15/8}\le t^{15/16}$. As $x\in T$, we have $r_T(h)\le1/\cosh h_x\le Ct^{-3}$, and \eqref{planar:cost} gives the second term.
+\end{proof}
+In three dimensions a path has no capacity, and a probability estimate for the cluster $T$ is needed instead \cite[Theorem~14.2]{Huang}. This is the hard step of \cite[Section~14]{Huang}.
+
+We use some notions of \cite{Huang}. The \emph{cross ratios} of two sets $B$ and $B'$ of sites are the numbers
+\[
+ \frac{\Pp(B\xi,B'\eta)\,\Pp(B\xi',B'\eta')}{\Pp(B\xi,B'\eta')\,\Pp(B\xi',B'\eta)}
+\]
+for assignments $\xi,\xi'$ on $B$ and $\eta,\eta'$ on $B'$. If a set is infinite, bounds for them are meant for all its finite subsets, and so for the densities of conditional laws. The spin $\sigma_i$ is \emph{observed with precision} $\tau_i\ge0$, if the datum $Y_i=\sqrt{\tau_i}\,\sigma_i+g_i$ is given, where the $g_i$ are standard Gaussian variables, independent of each other and of the spins. For an increasing function $F$ let $D(F,B)$ be the difference of its means, given that all spins on $B$ are $+1$ and that all are $-1$. Let $D_Y(F,B)$ be the same number given the data $Y$, and $K(Z)$ the mean over the data of the covariance of $F$ and $Z$ given the data. For two nonnegative functions $f,g$ on the lattice and $w\ge0$ let $P_*(w)=\log\big(Z(wf+wg)/Z(wf-wg)\big)$, where $Z(\,\cdot\,)$ is the partition function without a further field. (The spins $\sigma(f)$ and $\sigma(g)$ may be coupled to two further spins with the couplings $w$. This is the \emph{ghost pair} of $f$ and $g$, and $P_*$ measures its correlation.)
+
+\begin{proposition}\label{planar:sat}
+Let $\beta\le\beta_c$ be close to $\beta_c$. For all fields and all pins at further sites the following holds with constants that do not depend on them. All radii are at least one. In (i) there is no upper bound for the radii and distances, and in (ii) and (iii) the radii are at most $c_0R$ if $\beta<\beta_c$.
+\begin{enumerate}
+\item Let $B\subset Q_r(x)$, and let $B'$ have distance at least $L\ge C_0r$ from $x$. The logarithms of the cross ratios of $B$ and $B'$ are at most $C\sqrt{A_L/A_r}$. If instead $B\subset Q_r(x)$ and $B'\subset Q_{r'}(x')$ with $|x-x'|=L\ge C_0\max(r,r')$, they are at most $CA_L/\sqrt{A_rA_{r'}}$. If $B$ has diameter at most $C_1L$ and distance at least $c_1L$ from $B'$, they are at most a constant that depends on $c_1,C_1$ only.
+\item There is $H$ such that for every $\delta>0$ there is $C_\delta$ with
+\[
+ D(F,Q_r(x))\le\delta\,D(F,Q_{Hr}(x))+C_\delta\Cov(F,Z),\qquad Z=\frac1{r^2\sqrt{A_r}}\sum_{i\in Q_r(x)}\sigma_i ,
+\]
+for bounded increasing $F$ with support outside of $Q_{Hr}(x)$ and fields and pins outside of $Q_{Hr}(x)$, with $Hr\le c_0R$ if $\beta<\beta_c$.
+\item Let $1\le b\le D_0$ and $l\ge1$ be integers, and let all sites of $Q_{D_0}\setminus Q_b$ be observed with precision at least $1/\chi_l$. Then for every $N>0$ and every bounded increasing $F$ with support outside of $Q_{D_0}$ the mean of $D_Y(F,Q_b)$ is at most $C_N(\max(l,b)/D_0)^N\|F\|_\infty$. Fields, pins and further data outside of $Q_{D_0}$ are allowed.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+We follow \cite[Sections~14.4 and~15.1]{Huang} and check every place where the dimension or the exponent enters.
+
+(i) Lemma~14.5 of \cite{Huang} reduces the claim to constant assignments without fields and pins, and Lemma~14.6 compares the covariances in the fields $h-k$ and $h+k$. Both hold on every finite ferromagnetic graph. Let $f$ and $g$ be the uniform probabilities on two squares or their boundaries, of radii $r,r'$, divided by $A_r^{1/2}$ and by $A_{r'}^{1/2}$. The supports of $f$ and $g$ have distance at least $\frac12\max(r,r')$, and $\kappa=G(f,g)$. The proof of Lemma~14.7 uses $G(f,f)\le C$ and $G(g,g)\le C$, which hold since $\frac14<1$, and the bound for the covariance in a large field, here Lemma~\ref{planar:field}. It gives for the ghost pair of $f$ and $g$ with the couplings $w$, if $\kappa$ is small,
+\[
+ P_*(\infty)\le C\kappa,\qquad0\le P_*(\infty)-P_*(w)\le C\kappa w^{-b_0}\quad(w\ge1)
+\]
+with some $b_0>0$. By \eqref{planar:pair} $\kappa\le CA_L/\sqrt{A_rA_{r'}}$, and for a square and the boundary of a square of radius $L$ about it $\kappa\le C\sqrt{A_L/A_r}$. These numbers are small for large $C_0$, because the exponent is positive. This proves the first two claims. For the third one cover $B$ by small squares and use that the logarithms are subadditive. For bounded $L$ use the four edges at a site. For $\beta<\beta_c$ the cross ratios are at most those at $\beta_c$, so the bounds hold for all radii and distances in (i), also for those beyond $R$. This proves (i) in finite volume, for all fields and pins. For the whole lattice compare plus and minus spins outside of $Q_s(i)$. Their influence on $\sigma_i$ is in every field at most the one without a field \cite[Theorem~1.1]{DSS}, pins are limits of fields, and without a field it is at most $CA_s^{1/2}$ for $\beta\le\beta_c$, by (i) in finite volume and \cite[Theorem~14.8]{Huang}. So for all fields, also those of infinite support, and all pins there is only one state. It is the limit of the states in finite volumes. Hence (i) holds for it. Parts (ii) and (iii) are proved below on $\Z^2$, first for functions $F$ of finitely many spins and for fields, pins and further data of finite support. They extend to fields and pins of infinite support, if one leaves out those outside of a growing square and uses that there is only one state. They extend to infinitely many further data outside of $Q_{D_0}$ by martingale convergence, and to all bounded increasing $F$ if one replaces $F$ by its conditional means given the spins in growing squares. These are increasing by association.
+
+(ii) This is \cite[(15.3)]{Huang}. Its proof replaces the assignments $\pm$ on $Q_r$ by the tilts $e^{\pm tZ}$ with an error $Ct^{-b_0}$ in the density on the exterior of $Q_{Hr}$, by the bound for $P_*(\infty)-P_*(w)$ in the proof of (i), and uses that $Z$ has a bounded mean in all fields outside of $Q_{Hr}$ and a bounded variance in all fields. The mean is bounded by \cite[Theorem~14.8]{Huang}, which follows from (i), and the variance by $G(Z,Z)\le C$ and \cite[Corollary~1.3]{DSS}.
+
+(iii) This is \cite[Theorem~15.1]{Huang}. The inequalities (15.2) and (15.4) there hold on every graph, and (15.5) uses only $\chi_{Hr}\le C_H\chi_r$. It remains to count in the proof of Lemma~15.2. Let $L$ be the scale of the band, $d=\lfloor LH^{-(q+1)j}\rfloor$ and $m=H^jd$. The boundary of a square of radius $v\in[3HL,4HL]$ is divided into at most $CL/d$ patches of length $d$, and at most $Cu/d$ of their centres have distance at most $u\ge d$ from a given point. A given site lies in one of the squares of radius $d_i=H^id$ about these centres for a fraction $Cd_i/L$ of the $v$. So, with the notation there,
+\[
+ \mathbf E_v\sum_BK(Z_{B_i})\le C\,\frac Ld\sqrt{\frac{A_L}{A_{d_i}}}\,K(Z_P),\qquad
+ K(Z_{Q_L})\le C\,\frac Ld\,\frac{A_L}{A_d}\,K(Z_P)+C\,\frac Ld\Big(\frac dm\Big)^{J}D ,
+\]
+and $K(Z_P)\le CD\sqrt{\chi_m/\chi_L}$ as there. The two coefficients are
+\[
+ \frac Ld\,\frac{A_L}{A_d}\sqrt{\frac{\chi_m}{\chi_L}}=\Big(\frac Ld\Big)^{3/4}\Big(\frac mL\Big)^{7/8}\le CH^{j\left(\frac34(q+1)-\frac78q\right)},\qquad\frac Ld\Big(\frac dm\Big)^{J}\le CH^{j(q+1-J)} .
+\]
+For $q=14$ and $J=16$ both are at most $CH^{-j}$. The rest of the proof does not change.
+\end{proof}
+
+\begin{lemma}[Finite readings]\label{planar:readings}
+Lemma~II.2.4 of \cite{PartTwo} holds for the planar model, with geometries in $\R^2$, in every field $h=u/S$ with $S=R^{15/8}$, so that $S^2=R^2\chi_R$, for $\beta=\beta_c$ and for $\beta\uparrow\beta_c$, with $R_0$, the reading and the threshold for $\mathsf t$ depending on $u$ too.
+\end{lemma}
+\begin{proof}
+We need the facts (a), (b) and (c) of the appendix of \cite{PartTwo}. (a) follows from Proposition~\ref{planar:sat}(i).
+
+(b) Without a field each site of the collar is observed with a precision of the order $\mathsf t/\chi_R$. This is at least $1/\chi_\ell$ for $\ell=\lceil CR\,\mathsf t^{-4/7}\rceil$. The separating curve is covered by at most $CR/\ell$ patches of radius $\ell$. By Proposition~\ref{planar:sat}(iii) with $N=4$ the sum over the patches is at most $C\frac R\ell(\frac\ell R)^4\|f\|_\infty\|g\|_\infty$, which is small for large $\mathsf t$. With a field we shift the data as in the proof of Lemma~III.3.1. There the bounds $h^2\Var(\sum_Q\sigma_i)\le Cu^2$ and $|A|h^2/\tau\le Cu^2/\mathsf t$ hold in the plane too, since $S^2=R^2\chi_R$. We take $N=8$.
+
+(c) The step field is $R^2S^{-1}\sigma_i$ on the square of side $\frac1R$ about $\frac iR$. Let $F_{R,j}$ be its $j$th moment on the collar without a field. For fixed $j$ these functions converge in $L^2$: the correlation functions converge at distinct points, for $\beta=\beta_c$ by \cite[Remark~1.4]{CHI} and for $\beta\uparrow\beta_c$ by \cite{PalmerTracy}. Convergence almost everywhere is enough here, since the bound by pairings is a majorant. For the growth in $j$ we follow \cite[proof of Lemma~2.5]{Therm}. Divide a square that contains the collar into squares of side $R\,j^{-1/2}$, and give them a fixed number of colors, such that squares of one color have a large distance relative to their side. By Proposition~\ref{planar:sat}(i) the joint density of the spins in the squares of one color, relative to independent squares, is at most $C^j$. For independent squares the integral of the step field over one color is a sum of at most $Cj$ independent terms, each sub-Gaussian with the variance $C(j^{-1/2})^{2}(j^{-1/2})^{7/4}$. So its $j$th norm is at most $C\sqrt j\,\big(j\cdot j^{-15/8}\big)^{1/2}=Cj^{1/16}$. Add the colors by Minkowski's inequality. Hence $\|F_{R,j}\|_1\le(Cj^{1/16})^j$ for even $j$, and for odd $j$ the function is zero. This is for $j\le R^2$. For larger $j$ the integral of the step field is at most $CR^2/S\le CR^{1/8}\le Cj^{1/16}$ for every configuration.
+The bound by pairings gives $\|F_{R,j}\|_4\le(Cj^{1/2})^j$, since $|x|^{-1/4}$ is locally in $L^4$ of the plane. Interpolation with $\frac12=\theta+\frac{1-\theta}4$, $\theta=\frac13$, gives $\|F_{R,j}\|_2\le(Cj^{17/48})^j$. Since $\frac{17}{24}<1$, the series $\sum_j\frac{\mathsf t^j}{j!}\|F_{R,2j}\|_2$ and $\sum_j\frac{(2\mathsf t)^j}{j!}\|F_{R,j}\|_2^2$ converge uniformly in $R$. This is what the proof of (c) needs, without a field as in \cite[Lemma~15.4]{Huang} and with a field as in Lemma~III.3.1.
+\end{proof}
+
+\section{Limit, gap and completeness in the plane}\label{sec:planarproof}
+
+We consider the regimes (i) and (ii) of Section~\ref{sec:intro}. Lengths are in units of $R$ lattice steps again, and in this section distances are Euclidean, unless we say otherwise. $\Pp_R$ is the bulk law, and $X_R(f)=S^{-1}\sum_{i\in\Z^2}f(i/R)\sigma_i$.
+
+\begin{theorem}[Limit and gap]\label{planar:bulk}
+In both regimes the fields $X_R$, tested with smooth functions of compact support, converge in law, with all moments, to a Euclidean invariant and reflection positive field $X$ on $\R^2$. The theory has a unique vacuum, $\cH\ne\C\Omega$, a mass gap $0<m<\infty$, and $\Var X(f)\le C\|f\|_2^2$. On the lattice
+\begin{equation}\label{planar:lattice}
+ |\E_R\sigma_i|\le CR^{-1/8},\qquad0\le\Cov_R(\sigma_i,\sigma_j)\le CR^{-1/4}e^{-c|i-j|/R}\quad(|i-j|\ge R).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Most of these facts are known. We give the references and the missing arguments. \emph{Regime (ii).} The limit is \cite[Theorem~1.4]{CGN}, the bound for the covariance is \cite[Theorem~1]{CJN} with the lattice spacing $1/R$, and the mean is of the order $h^{1/15}$ \cite{CGNexponent}. It is invariant under translations. For the rotations we may assume $u>0$. Let $D$ be a disc about the origin, and consider the model in $D$ with plus spins outside. By \cite[Proposition~1.5]{CGN} its fields converge to the critical field $X_D$ in $D$ with plus boundary values, tilted by the density $e^{uX_D(D)}$. The law of $X_D$ is invariant under rotations \cite[Theorem~1.8]{CGNone}, so the tilted law is too. By association the means of increasing functions in the whole plane are at most those in $D$, and these are at most those in a dyadic square inscribed in $D$, also with plus spins outside. For growing squares the last ones converge to those in the plane, uniformly in the lattice \cite[Lemma~4.1]{CGN}. So for growing discs the limits in $D$ converge to the limit in the plane, if we test with bounded continuous increasing functions of finitely many variables $X(g)$, $g\ge0$ smooth with compact support. These tests determine the joint laws of such variables, and so of all $X(g)$, since every smooth $g$ with compact support is a difference of two functions $\ge0$ of this kind. So the limit in the plane is invariant under rotations about the origin.
+
+\emph{Regime (i) for $u=0$.} For odd $n$ the correlation functions of $n$ spins vanish. For even $n$ and distinct points they converge \cite{PalmerTracy}, if they are multiplied by $S^{-n}R^{2n}$. The logarithmic derivatives of the limits are determined by the Euclidean Dirac equation with branch points at the $n$ points \cite{SMJ,PalmerTracyTwo}. So a motion of the plane changes the limits by constant factors only. The pair function is invariant. Indeed by \cite[(1.1), (1.3)]{CIM}, on the square lattice with spacing $1/R$, the coupling for a fixed mass $m'$ is $\beta_c-\frac{m'}{2R}+O(R^{-2})$. So for large $R$ our coupling $\beta_c-\frac1R$ lies between those for the masses $2\pm\varepsilon$, and the pair function lies between theirs. Their limits depend on the distance only and, by the explicit formula in \cite[Remark~1.2]{CIM}, continuously on the mass \cite[Theorem~1.1]{CIM}. If the points are far apart in pairs, the correlations become products of pair functions, by Griffiths' second inequality and the bound by pairings. So the factors are one. By \eqref{planar:pair} and the bound by pairings they have an integrable majorant. So the moments of the smeared fields converge, and they determine the law. For the decay let $|i-j|_\infty=n$. By the transfer operator $T$ and the Cauchy--Schwarz inequality
+$G_\beta(i-j)\le G_\beta((n,0))=\langle\sigma_0,T^n\sigma_0\rangle$. The spectrum of $T$ on odd functions lies in $[0,e^{-1/\xi}]$, where $1/\xi=2(\beta^*-\beta)$, $\tanh\beta^*=e^{-2\beta}$, is of the order $1/R$ \cite{Onsager}. So for $n\ge R$
+\[
+ G_\beta(i-j)\le e^{-(n-R)/\xi}\,G_\beta((R,0))\le CR^{-1/4}e^{-cn/R} .
+\]
+Since $n\ge|i-j|/\sqrt2$, this is \eqref{planar:lattice} for $n\ge R$. For $|i-j|\ge R>n$ it follows from \eqref{planar:pair}.
+
+\emph{Regime (i) for $u\ne0$.} By \cite[Corollary~1.3]{DSS} the covariances in every field are at most those without a field. This and the case $u=0$ give the bound for the covariances. Integrate from zero field. This gives $|\E_R\sigma_i|\le|h|\sum_jG_\beta(j)\le C|u|R^{7/4}/S$. The limit is a tilt of the one for $u=0$, first with the field in a disc and then for growing discs, as in \cite[Section~2]{Goel211}. The argument uses only \eqref{planar:lattice}.
+
+\emph{Moments, both regimes.} By \eqref{planar:pair} and \eqref{planar:lattice} $\sum_j\Cov_R(\sigma_i,\sigma_j)\le CR^{7/4}$. So by Schur's test the variance of $X_R(f)$ is at most $CR^{-2}\sum_if(i/R)^2$, and in the limit $\Var X(f)\le C\|f\|_2^2$. In every further field the covariance of two spins lies between zero and $G_\beta$, by association and \cite[Corollary~1.3]{DSS}. So the variance of $X_R(f)$ in a further field is at most the one of $X_R(|f|)$ without a field. For smooth $f$ of compact support this is bounded uniformly in $R$, by \eqref{planar:pair}. The mean of $X_R(f)$ in the original field is bounded uniformly in $R$ by \eqref{planar:lattice}. For fixed real $t$ integrate the variance in the fields that belong to $sX_R(f)$, $s$ between $0$ and $t$. So $\E_R e^{tX_R(f)}$ is bounded uniformly in $R$, and all moments converge. The state on the lattice is reflection positive, and this passes to the limit. The unique vacuum and the gap $m>0$ follow from \eqref{planar:lattice}, as in \cite[Section~2]{Goel211}.
+
+\emph{There are states besides the vacuum.} By the symmetry we may assume $u\ge0$. Let $X^0$ be the limit for the same $\beta$ without a field, at the critical temperature the one of \cite{CGNone}. Let $f\ge0$ be smooth, not zero, with compact support at positive times, let $\theta f$ be its reflection, and $f_b(x)=b^{-2}f(x/b)$. By \eqref{planar:pair} $\E[X^0(\theta f_b)X^0(f_b)]\ge cb^{-1/4}$ for small $b$. The laws for the fields $0$ and $u$ can be coupled in increasing order. So $\E|X(f_b)-X^0(f_b)|=\E X(f_b)\le C\|f\|_1$, and the same for $\theta f_b$. Hence $b^{1/8}(X(f_b)-X^0(f_b))$ tends to zero in $L^1$ for $b\to0$. The moments of the variables $b^{1/8}X(f_b)$ and $b^{1/8}X^0(f_b)$ are bounded uniformly in $b\in(0,1]$, by the bound for the exponential moments above and since $b^{1/4}\iint f_b(x)f_b(y)|x-y|^{-1/4}dx\,dy$ does not depend on $b$. So the convergence holds in $L^2$ too. Therefore $\Cov(X(\theta f_b),X(f_b))>0$ for small $b$, and the vector of $X(f_b)$ is not a multiple of the vacuum. In particular $m<\infty$.
+\end{proof}
+
+\begin{proposition}[A distant boundary]\label{planar:ext}
+Let $b>0$ and $0<\nu<m$. Let $B$ be a set of sites in a square of radius $bR$ about $x$, and let $U$ be a set of sites at Euclidean distance at least $dR$ lattice steps from $x$. In both regimes, for all events $\mathcal A$ on $B$ and $\mathcal D$ on $U$ of positive probability,
+\[
+ \Big|\log\frac{\Pp_R(\mathcal A\cap\mathcal D)}{\Pp_R(\mathcal A)\,\Pp_R(\mathcal D)}\Big|\le C_{b,\nu}\,e^{-\nu d}
+\]
+for all sufficiently large $R$ and $d$, with thresholds that do not depend on the sets.
+\end{proposition}
+\begin{proof}
+This is \cite[Theorem~3.1]{Goel211} in the plane, and the proof is the same. It uses the following facts.
+\begin{itemize}
+\item Bounds for conditional probabilities at a distance comparable to the diameter, for all fields and pins. Here this is Proposition~\ref{planar:sat}(i).
+\item For small $a=\lfloor\lambda R\rfloor$ the inequality $D(F,B)\le\eta D(F,HB)+K\Cov_R(F,Z_B)$ for a square $B$ of radius $a$, with $K$ independent of $\lambda$. Without a field in $HB$ this is Proposition~\ref{planar:sat}(ii). The field in $HB$ costs at most $C(2+K)|u|\,(Ha)^{15/8}S^{-1}D(F,HB)$, by the third moments as in \cite{Goel211}. This is at most $C(2+K)|u|(H\lambda)^{15/8}D(F,HB)$, which is small for small $\lambda$.
+\item $\E_R|Z_{B}|\le C_\lambda$, by \eqref{planar:lattice}.
+\item For the squares $B_0,B_z$ of radius $a$ about $0$ and $z$: $\limsup_R\sup_{|z|\ge sR}\Cov_R(Z_{B_0},Z_{B_z})\le C_\lambda e^{-ms}$. This follows from the limit, its rotation invariance and the gap $m$, and for $|z|/R\to\infty$ from \eqref{planar:lattice}.
+\item Numbers of patches: a closed curve about $B$ of diameter $CR$ is covered by at most $C_\lambda$ squares of radius $a$, and one of radius $sR$ by at most $C_\lambda s$.
+\end{itemize}
+In \cite{Goel211} the last number is at most $C_\lambda s^3$. Every other step is an inequality for ferromagnetic Ising models on graphs, or a recursion in the distance.
+\end{proof}
+
+\begin{lemma}[Pins near lines]\label{planar:lines}
+Let $\beta=\beta_c$ and $h=u/S$ with $u\ne0$. For $k\ge1$ and $b\ge0$ there are $\nu,C,R_0,d_0>0$, which depend on $u,k,b$ only, such that the following holds for $R\ge R_0$ and $d\ge d_0$. Let $\mathcal T\subset\R^2$ be the set of the points at distance at most $b$ from the union of $k$ lines, in any position. Let $U,V,N$ be pairwise disjoint sets of sites, $N\subset\mathcal T$, let $U$ be covered by $p$ patches (squares of side one), and let $V$ have distance at least $d$ from $U$. If $p\ge2$, let also $U\subset\mathcal T$. Then for all assignments $\mathsf u,\mathsf v,\mathsf n$ on $U,V,N$
+\[
+ \Big|\log\frac{\Pp_R(\mathsf u,\mathsf v\mid\mathsf n)}{\Pp_R(\mathsf u\mid\mathsf n)\,\Pp_R(\mathsf v\mid\mathsf n)}\Big|\le C\,p\,e^{-\nu d} .
+\]
+For infinite $V$ or $N$ the same bound holds for almost every $\mathsf n$ and the density of the conditional law on $U\cup V$ with respect to the product of its marginals.
+\end{lemma}
+\begin{proof}
+This is Lemma~III.2.1 of \cite{PartThree} with lines in place of planes. We follow its proof. The inputs are Proposition~\ref{planar:sat}(i) in place of (b), with the exponent $\frac14$ in place of $1+\epsilon$, and Proposition~\ref{planar:ext} in place of (c). Steps 1, 2, 4 and 5 do not change. The cubes there are squares now. We take $w\ge b$. In step 3 a circle about a square $B$ of the first kind has at most $Cw$ squares, so the bound (III.2.5) holds with $Cw\,e^{-\nu_0w/4}$.
+
+Let $B$ be of the second kind, with the centre $x_0$, and let $\delta_1,\dots,\delta_k$ be the distances of $x_0$ from the lines. The intervals $|\rho-\delta_i|<\frac{Kw}{4k}$ cover at most half of $[Kw,2Kw]$. So there is $\rho\in[Kw,2Kw]$ with $|\rho-\delta_i|\ge\frac{Kw}{4k}$ for all $i$. We use the circle of radius $\rho$ about $x_0$ in place of the sphere of radius $Kw$. A line with $\delta_i>\rho$ has distance at least $\frac{Kw}{4k}$ from the disc, and its neighborhood of width $Cw$ does not meet the disc if $K$ is large in terms of $k$. A line with $\delta_i<\rho$ meets the circle at an angle whose sine is at least $c_k>0$. So the part of the circle at distance at most $Cw$ from this line has at most the length $C_kw$, for large $K$. Hence the sides consist of at most $C_kw$ squares, with $C_k$ independent of $K$, and the top and bottom of at most $CkKw$. This gives, for $r\ge4Kw+\frac12$,
+\[
+ M(r)\le\big[C_kw\,(Kw)^{-1/4}+C(1+kKw)\,w\,e^{-\nu_0w/4}\big]\,M(r-4Kw) .
+\]
+Take $K=w^4$. The first term is $C_kw^{-1/4}$, and for large $w$ the bracket is at most $\frac12$.
+\end{proof}
+
+\begin{lemma}[Mixing with pins]\label{planar:pins}
+The property (H2) of \cite[Section~3.1]{PhiFour} holds in both regimes. In the regime (i) it holds for all sets $N$ of pinned spins, and for every rate below the gap of the theory with $u=0$.
+\end{lemma}
+\begin{proof}
+\emph{Regime (i).} We may assume that $U$ lies in one patch, as in \cite[Lemma~2.1]{PartOne}. Let $d\ge4$, and let $B$ be the inner boundary of the disc of radius $d-2$ about a site $x$ of $U$. All sites of $V$ lie outside of this disc, and all sites of $B$ have distance at least $d-3$ from $x$. By \cite[Lemma~14.5]{Huang} the logarithms of all cross ratios of $U$ and $B$, for all fields and pins, are at most the one for constant assignments without fields and pins. This is at most $C_\nu e^{-\nu d}$ by Proposition~\ref{planar:ext} for $u=0$. Given the spins on $B$ and the pins, those in $U$ are independent of those outside of the disc. So the logarithms of the cross ratios of $U$ and $V$ are at most $2C_\nu e^{-\nu d}$.
+
+\emph{Regime (ii).} In (H2) the pinned set $N$ lies in one or two rows, and $U$ lies in one or two rows or in a slab, that is, near a line that may be tilted. Let $\mathcal T$ be the set of the points at distance at most two from these at most four lines. Then $N\subset\mathcal T$ and $U\subset\mathcal T$, so that the parts of $U$ in its patches may be pinned one after the other. There is no condition on $V$. Given $\sigma_N$ the spins in $U\cap N$ and in $V\cap N$ are fixed, and we leave them out, so that $U$, $V$ and $N$ are disjoint. So the claim is Lemma~\ref{planar:lines} with $k=4$ and $b=2$, and with another $b$ for slabs of another thickness. The input (c) of that lemma is Proposition~\ref{planar:ext}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+In \cite[Section~3]{PhiFour} it is shown that five properties (H1) to (H5) imply all claims on $\Omega_+$, $\Omega_-$, on the singular continuous spectrum and on the points of accumulation, for one and for two space dimensions, and for a family of lattice models with the spacing $1/R$ as well as for a field in the continuum. We verify them for our lattice models.
+
+(H1) The rows are a stationary reversible Markov chain, since the couplings are between nearest neighbors and the state is unique, see the proof of Proposition~\ref{planar:sat}(i). The spins on $A\cup B$ are those on $A$ and those on $B$.
+
+(H2) is Lemma~\ref{planar:pins}.
+
+(H3) Let $\gamma<\nu<m$. By Proposition~\ref{planar:ext} there is $R_0(\nu)$ such that $\Cov_R(\sigma_i,\sigma_j)\le C_\nu e^{-\nu|i-j|/R}$ for $R\ge R_0(\nu)$ and large $|i-j|/R$. Let $f$ be a real function of finitely many spins of the row with mean zero. There are numbers $a_i\ge0$, zero for all but finitely many $i$, such that $\sum_ia_i\sigma_i+f$ and $\sum_ia_i\sigma_i-f$ are increasing. Let $e^{-H_R/R}$ be the transfer operator of the infinite row for one lattice step. By association $|\langle f,e^{-tH_R}f\rangle|\le\sum_{i,j}a_ia_j\Cov_R(\sigma_{(0,i)},\sigma_{(tR,j)})\le C_fe^{-\nu t}$ for large $t\in R^{-1}\Z$, and $R_0(\nu)$ does not depend on $f$. So the spectral measure of $f$ vanishes on $[0,\nu)$, and these functions are dense in the functions of mean zero.
+
+(H4) is Theorem~\ref{planar:bulk}. The products of local functionals converge, because the joint laws of the smeared fields converge and the functionals are bounded and continuous. The mean of $X$ is a constant $\rho$. So $\E|X(f)|^2\le(C+\rho^2|K|)\|f\|_2^2$ for tests with support in $K$.
+
+(H5) We use the finite readings of Lemma~\ref{planar:readings}. (a) and (b) are Lemma~II.4.1. Its proof uses the readings, the stationarity of the rows and the bound for the second moments. (c) is the comparison of the functionals $\mathsf A_1$ and $\mathsf A^{\rm d}$ in the proof of Proposition~II.4.3. There the functionals of (b) are formed with one common reading for one field and for two independent copies, and this is the choice in (c). The proof uses the readings and (H2) without pins. The dimension enters in none of them.
+
+The claims on the gap and on the masses below $2m$ follow as for the $\phi^4$ field in \cite{PhiFour}. By Theorem~\ref{planar:bulk} $\cH\ne\C\Omega$, so by completeness there are particles. Let $m_1$ be the infimum of their masses. On the states with at least two particles $M$ is at least $2m_1$. So $m_1$ is the infimum of the spectrum of $M$ on $\cH\ominus\C\Omega$, that is, $m_1=m$, and the spectrum below $2m$ belongs to $\cH_{\rm p}$. The masses, counted with multiplicity, accumulate only at sums of at least two masses, that is, not below $2m$. So the infimum is attained, and below $2m$ the masses are isolated, each of finite multiplicity.
+\end{proof}
+
+\begin{remark}
+\emph{What was known, and what is not said.} For $u=0$ in the regime (i) the theory is explicit: it has one particle, and the scattering matrix for two particles is $-1$ \cite{SMJ}. In the regime (ii) Zamolodchikov's scattering theory predicts eight particles, three of them with masses below $2m$ \cite{Zamolodchikov}. For $u\ne0$ in the regime (i) no conserved currents besides those of energy and momentum are expected, and numerical work finds between one and three stable particles \cite{ZamolodchikovHigh}. Theorem~\ref{thm:main} says that the scattering states of the particles span the whole space in all these cases. It does not say how many particles there are.
+\end{remark}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{CGNone} F. Camia, C. Garban and C.~M. Newman, \emph{Planar Ising magnetization field I. Uniqueness of the critical scaling limit}, Ann. Probab. \textbf{43} (2015), 528--571.
+\bibitem{CGN} F. Camia, C. Garban and C.~M. Newman, \emph{Planar Ising magnetization field II. Properties of the critical and near-critical scaling limits}, arXiv:1307.3926.
+\bibitem{CGNexponent} F. Camia, C. Garban and C.~M. Newman, \emph{The Ising magnetization exponent on $\Z^2$ is $1/15$}, Probab. Theory Related Fields \textbf{160} (2014), 175--187.
+\bibitem{CJN} F. Camia, J. Jiang and C.~M. Newman, \emph{Exponential decay for the near-critical scaling limit of the planar Ising model}, Comm. Pure Appl. Math. \textbf{73} (2020), 1371--1405.
+\bibitem{CHI} D. Chelkak, C. Hongler and K. Izyurov, \emph{Conformal invariance of spin correlations in the planar Ising model}, Ann. of Math. \textbf{181} (2015), 1087--1138.
+\bibitem{CIM} D. Chelkak, K. Izyurov and R. Mahfouf, \emph{Universality of spin correlations in the Ising model on isoradial graphs}, Ann. Probab. \textbf{51} (2023), 840--898.
+\bibitem{DSS} J. Ding, J. Song and R. Sun, \emph{A new correlation inequality for Ising models with external fields}, arXiv:2107.09243v3 (2022).
+\bibitem{Goel211} D. Goel, \emph{Stable Particles and Scattering States Proven in the 3D Ising Scaling Limit}, Zenodo, \href{https://doi.org/10.5281/zenodo.25438636}{doi:10.5281/zenodo.25438636} (2026).
+\bibitem{PartOne} D. Goel, \emph{Particles Account for Every State Below the Three-Particle Threshold in 3D Ising Field Theory}, Zenodo, \href{https://doi.org/10.5281/zenodo.25594796}{doi:10.5281/zenodo.25594796} (2026).
+\bibitem{PartTwo} D. Goel, \emph{Particles Account for Every State at Every Energy in High-Temperature 3D Ising Field Theory}, Zenodo, \href{https://doi.org/10.5281/zenodo.25599031}{doi:10.5281/zenodo.25599031} (2026).
+\bibitem{PartThree} D. Goel, \emph{Particles Account for Every State of 3D Ising Field Theory at the Critical Temperature in a Magnetic Field}, Zenodo, \href{https://doi.org/10.5281/zenodo.25599234}{doi:10.5281/zenodo.25599234} (2026).
+\bibitem{PhiFour} D. Goel, \emph{Particles Account for Every State at Every Energy in the Symmetric Phase of 2D $\phi^4$ Field Theory}, Zenodo, \href{https://doi.org/10.5281/zenodo.25601635}{doi:10.5281/zenodo.25601635} (2026).
+\bibitem{Huang} T.~C. Huang, \emph{Construction of the three-dimensional Ising conformal field theory}, Hexagon 2612.02399v2 (2026).
+\bibitem{JK} J. Jiang and F.~R. Klausen, \emph{An upper gap for the near-critical planar Ising model}, arXiv:2612.28882v1 (2026).
+\bibitem{LiuIsing} J. Liu, manuscripts in the public repository \texttt{github.com/69hhhh/ising\_spec} (December 2026), examined there together with J. Jiang, Z. Wang and S. Lang.
+\bibitem{Onsager} L. Onsager, \emph{Crystal statistics. I. A two-dimensional model with an order-disorder transition}, Phys. Rev. \textbf{65} (1944), 117--149.
+\bibitem{PalmerTracy} J. Palmer and C. Tracy, \emph{Two-dimensional Ising correlations: convergence of the scaling limit}, Adv. in Appl. Math. \textbf{2} (1981), 329--388.
+\bibitem{PalmerTracyTwo} J. Palmer and C. Tracy, \emph{Two-dimensional Ising correlations: the SMJ analysis}, Adv. in Appl. Math. \textbf{4} (1983), 46--102.
+\bibitem{SMJ} M. Sato, T. Miwa and M. Jimbo, \emph{Holonomic quantum fields I--V}, Publ. Res. Inst. Math. Sci. \textbf{14} (1978), 223--267, \textbf{15} (1979), 201--278, 577--629, 871--972, \textbf{16} (1980), 531--584.
+\bibitem{Therm} D. Goel, \emph{Thermal critical exponents and hyperscaling proved for 3D Ising magnets}, Hexagon 2612.03280v1 (2026).
+\bibitem{WMTB} T.~T. Wu, B.~M. McCoy, C.~A. Tracy and E. Barouch, \emph{Spin-spin correlation functions for the two-dimensional Ising model: exact theory in the scaling region}, Phys. Rev. B \textbf{13} (1976), 316--374.
+\bibitem{Zamolodchikov} A.~B. Zamolodchikov, \emph{Integrals of motion and S-matrix of the (scaled) $T=T_c$ Ising model with magnetic field}, Int. J. Mod. Phys. A \textbf{4} (1989), 4235--4248.
+\bibitem{ZamolodchikovHigh} A.~B. Zamolodchikov, \emph{Ising spectroscopy II: particles and poles at $T>T_c$}, arXiv:1310.4821.
+\end{thebibliography}
+\end{document}
